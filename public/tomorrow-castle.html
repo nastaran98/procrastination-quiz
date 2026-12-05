@@ -30,6 +30,8 @@ h1{direction:ltr;text-align:right}
 .lv{min-height:64px;border-radius:12px;border:1px solid #b9b4ad;background:#fff;color:#16171a;font:800 15px Vazirmatn,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
 .lv small{font:500 12px Vazirmatn,sans-serif;color:#5d6069}.lv.cur{border:2px solid #16171a}.lv.done{background:#eaf3ee;border-color:#3fa796}.lv[data-soon]{opacity:.5}
 .lv:focus-visible,.bs:focus-visible,.bi:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.lv:disabled{opacity:.45;cursor:not-allowed}.btn:disabled{opacity:.5;cursor:wait}
+.entry{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:#141518ee}.entry[hidden]{display:none}.entry .card{width:min(440px,100%);padding:24px}.entry h2{margin-top:0}.entry input{width:100%;min-height:48px;margin:8px 0 16px;padding:8px 12px;border:1px solid #b9b4ad;border-radius:10px;font:inherit;background:#fff;color:#16171a}.entry p{margin:8px 0 16px}#playerBar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--soft)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.meta span{border-radius:999px;padding:2px 10px;font-size:14px;background:#16171a;color:#f4f2ef}.meta span.q{background:#e6e2dc;color:#8a8d96}
 .bslots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;direction:ltr;margin:6px 0 4px}
 .bs{min-height:84px;border-radius:10px;border:2px dashed #b9b4ad;background:#fff;color:#16171a;font:500 11px/1.35 Vazirmatn,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px;direction:rtl}
@@ -100,11 +102,13 @@ h1{direction:ltr;text-align:right}
 </style>
 </head>
 <body>
+<div class="entry" id="entry"><form class="card" id="emailForm"><h2>به قلعه‌ی فردا خوش اومدی</h2><p>برای شروع، ایمیلت رو وارد کن. مرحله‌هات با همین ایمیل ذخیره می‌شن و دفعه‌ی بعد می‌تونی ادامه بدی.</p><label for="playerEmail">ایمیل</label><input id="playerEmail" name="email" type="email" autocomplete="email" maxlength="254" dir="ltr" required><button class="btn" id="emailGo" type="submit">شروع / ادامه‌ی بازی</button><p class="small" id="entryMsg" role="status">در حال اتصال…</p></form></div>
 <div class="wrap">
 <header>
 <div><p>قلعه‌ی فردا</p><h1 id="roomH">Level 1</h1></div>
 <button class="menu" id="menuBtn" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>منو</button>
 </header>
+<div id="playerBar"><span id="playerLabel"></span><button class="menu" id="switchPlayer" type="button">تغییر ایمیل</button></div>
 <div class="stage" id="stage">
 <canvas id="cv"></canvas>
 <div class="obj" id="obj"><span id="objK"></span><b id="objT"></b><small id="objS"></small></div>
@@ -132,6 +136,7 @@ h1{direction:ltr;text-align:right}
 <div class="ov" id="ovMeta"><div class="card"><h2>درِ قلعه</h2><p class="small">ده جای خالی. هر level یه کلمه بهت داده بود.</p><div class="mslots" id="mS"></div><div class="pbank" id="mB"></div><p class="small" id="mM" aria-live="polite"></p><div class="row"><button class="btn" id="mGo">امتحانش کن</button><button class="btn alt" id="mDel">یه کلمه پاک کن</button><button class="btn alt" data-close>بی‌خیال</button></div></div></div>
 <div class="ov" id="ovEnd"><div class="card endc"><span class="small">قلعه‌ی فردا · پایان</span><h2>از قلعه بیرون اومدی. امروزه.</h2><p>«اهمال‌کاری یه مشکلِ مدیریتِ زمان نیست، یه مشکلِ مدیریتِ احساسه.» هر کاری که گفته بودی «فردا انجامش می‌دم»، حالا یه قدم نزدیک‌تره.</p><p class="small">کلیدهایی که با خودت میاری:</p><div class="chips2"><span>تستِ سه‌سؤالی</span><span>تستِ دوستِ صمیمی</span><span>کوچک‌ترین قدم</span><span>قانونِ ۸۰٪</span><span>بهانه‌یاب</span><span>قانونِ اسکینر</span><span>چهار پیچِ انگیزه</span><span>RAIN</span></div><div class="cta"><b>کدوم مارشمالو تویی؟</b><p>اهمال‌کاری ۱۲ تا چهره داره: از کمال‌گرا و نگران تا سرکش و رویاپرداز. کوییزِ ۱۰ سؤالی، حدودِ ۳ دقیقه و رایگان، بهت می‌گه کدومش تویی. برای هر شخصیت هم یه ورک‌بوک هست که قدمِ بعدیِ خودت رو نشونت می‌ده.</p><a class="btn gold" href="https://procrastination-quiz-1ey4.vercel.app/" target="_top">کوییز رو شروع کن</a></div><p class="small" id="endS"></p><div class="row"><button class="btn alt" id="endMenu">منو</button><button class="btn alt" id="endAgain">از اول</button></div></div></div>
 <div class="ov" id="ovWin"><div class="card"><h2 id="winH"></h2><p id="winP"></p><p id="winW"></p><p class="small" id="winS"></p><div class="row"><button class="btn" id="winNext">Level بعدی</button><button class="btn alt" id="winAgain">دوباره</button><button class="btn alt" id="winMenu">منو</button></div></div></div>
+<div class="ov" id="ovSave"><div class="card"><h2>ذخیره‌ی مرحله</h2><p id="saveMsg" role="status">دارم پیشرفتت رو ذخیره می‌کنم…</p><button class="btn" id="saveRetry" hidden>دوباره امتحان کن</button></div></div>
 <div class="ov show" id="ovLoad"><p>دارم اتاق رو می‌چینم…</p></div>
 </div>
 <p class="help">راه رفتن: WASD یا جهت‌ها، یا روی زمین کلیک کن · کار با اشیا: Space یا کلیک روی خودش · چرخوندنِ دوربین: صفحه رو بکش (چپ‌وراست و بالاوپایین) یا Q/E و R/F · زوم: اسکرولِ موس · نزدیکِ هر بخش که بری، دوربین خودش روش زوم می‌کنه</p>
@@ -142,6 +147,14 @@ h1{direction:ltr;text-align:right}
 const $=id=>document.getElementById(id);
 const fd=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const en=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+let player=null,visitId=null,visitRequest=null;
+async function api(path,data){const response=await fetch('/api/castle/'+path,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined,cache:'no-store'});const body=await response.json();if(!response.ok)throw new Error(body.error||'اتصال برقرار نشد. دوباره امتحان کن.');return body}
+function recordVisit(){if(!visitRequest)visitRequest=api('visit',{}).then(data=>{visitId=data.visitId;return visitId}).catch(error=>{visitRequest=null;throw error});return visitRequest}
+function updatePlayer(data){player=data;$('playerLabel').textContent=data.email+' · '+fd(data.completedLevel)+' از ۱۰ مرحله تموم شده'}
+$('switchPlayer').onclick=()=>location.assign(location.pathname+'?switch=1');
+$('emailForm').onsubmit=async e=>{e.preventDefault();$('emailGo').disabled=true;$('entryMsg').textContent='در حال اتصال…';try{await recordVisit();const data=await api('player',{email:$('playerEmail').value});launch(data.player)}catch(error){$('entryMsg').textContent=error.message}finally{$('emailGo').disabled=false}};
+function launch(data){updatePlayer(data);$('entry').hidden=true;try{main()}catch(error){$('ovLoad').innerHTML='';$('ovLoad').textContent='یه مشکلی پیش اومد: '+error.message}}
+async function bootstrap(){$('emailGo').disabled=true;try{await recordVisit();const data=await api('player');$('entryMsg').textContent='ایمیلت فقط برای شناسایی و ذخیره‌ی پیشرفت بازی استفاده می‌شه.';if(data.player&&!new URLSearchParams(location.search).has('switch'))launch(data.player)}catch(error){$('entryMsg').textContent=error.message}finally{$('emailGo').disabled=false}}
 function main(){
 if(!window.THREE){$('ovLoad').innerHTML='<p>موتورِ سه‌بعدی بارگذاری نشد. صفحه رو دوباره باز کن.</p>';return}
 const stage=$('stage'),cv=$('cv');
@@ -202,9 +215,9 @@ function rot(dx,dy){const f=focus&&focus.focus&&focus.focus();if(f&&f.az!=null){
 function freeCam(){if(focus){focusBlock=focus;focus=null}}
 const P={x:0,z:2.8,ry:0,idle:0,move:false,t:0,walkTo:null,pend:null,carry:null};
 let mode=0,L=null,door=0,doorTarget=0,won=false,hintLv=0,hintsUsed=0,t0=0,clock=0;
-const ovs=['ovFeel','ovMeta','ovEnd','ovChip','ovCal','ovEye','ovLet','ovHint','ovNote','ovLock','ovPick','ovWord','ovMenu','ovBoard','ovCode','ovSuit','ovPass','ovIntro','ovWin','ovLoad'];
+const ovs=['ovSave','ovFeel','ovMeta','ovEnd','ovChip','ovCal','ovEye','ovLet','ovHint','ovNote','ovLock','ovPick','ovWord','ovMenu','ovBoard','ovCode','ovSuit','ovPass','ovIntro','ovWin','ovLoad'];
 const busy=()=>ovs.some(o=>$(o).classList.contains('show'));
-function show(id){ovs.forEach(o=>$(o).classList.toggle('show',o===id));if(id){const f=$(id).querySelector('input,button');if(f)setTimeout(()=>f.focus(),30)}}
+function show(id){if(saving&&id!=='ovSave')return;ovs.forEach(o=>$(o).classList.toggle('show',o===id));if(id){const f=$(id).querySelector('input,button');if(f)setTimeout(()=>f.focus(),30)}}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show(null));
 let toastTO=0;function toast(s,ms=2600){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('show'),ms)}
 function note(h,html){$('noteH').textContent=h;$('noteB').innerHTML=html;show('ovNote')}
@@ -311,7 +324,7 @@ function buildR2(){const g=new THREE.Group(),frameM=M('#3d3631',{roughness:.5,me
  const MR=[
   {p:[-4.62,-1.7],f:Math.PI/2,L:['ش','ک'],q:'باز هم ددلاین رو رد کردی. تو کلاً آدمِ بی‌مسئولیتی هستی.',a:[['این بار دیر شد چون کار رو خیلی بزرگ دیدم. دفعه‌ی بعد تیکه‌تیکه‌ش می‌کنم.',1],['آره، راست می‌گی. من همیشه همینم.',W],['ولش کن، تو عالی‌ای! ددلاین که مهم نیست.',T]]},
   {p:[-4.62,1.7],f:Math.PI/2,L:['ر','ا'],q:'همه از پسش برمیان، جز تو.',a:[['راست می‌گی، من از همه عقب‌ترم.','مقایسه با بقیه فقط شرم رو بزرگ‌تر می‌کنه.'],['خیلیا همین گیر رو دارن. من هنوز روشِ شروع کردنش رو بلد نیستم؛ یاد می‌گیرم.',1],['بقیه هم الکی ادا درمیارن، به من چه.','این دفاعه، نه مهربونی. منتقد هنوز سرِ جاشه.']]},
-  {p:[4.62,-1.7],f:-Math.PI/2,L:['م','ر'],q:'با این سطح می‌خوای دوره بفروشی؟',a:[['من شروع میکنم. توی مسیر سعی میکنم ایراداتم رو رفع کنم'],['اسم خودت رو هم گذاشتی معلم زبان؟'],['سطحم پایینه و نمیتونم دوره بفروشم ! ولش کن. بپذیرش ',1]]},
+  {p:[4.62,-1.7],f:-Math.PI/2,L:['م','ر'],q:'با این سطح می‌خوای دوره بفروشی؟',a:[['من شروع میکنم. توی مسیر سعی میکنم ایراداتم رو رفع کنم',1],['اسم خودت رو هم گذاشتی معلم زبان؟'],['سطحم پایینه و نمیتونم دوره بفروشم ! ولش کن. بپذیرش ']]},
   {p:[4.62,1.7],f:-Math.PI/2,L:['و','ن'],q:'اگه واقعاً برات مهم بود، تا حالا انجامش داده بودی.',a:[['مهمه، و همین ترسناکش کرده. ترس با بی‌اهمیتی فرق داره.',1],['پس لابد واقعاً برام مهم نیست.','منتقد داره جات تصمیم می‌گیره. مهم بودن و ترسیدن با هم جمع می‌شن.'],['باید بیشتر به خودم سخت بگیرم.','سخت‌گیریِ بیشتر یعنی شرمِ بیشتر، و شرمِ بیشتر یعنی اهمالِ بیشتر.']]},
   {p:[-2.2,3.72],f:Math.PI,L:['ه','ر'],q:'تو معلمِ زبانی و هنوز جلوی native می‌ترسی حرف بزنی؟»',a:[['باید یه جوری قایمش کنم که کسی نفهمه.','قایم کردن، شرم رو توی تاریکی بزرگ‌تر می‌کنه.'],['من کلاً بی‌عرضه‌ام، بذار بفهمن.','این همون برچسبِ شخصیتیه. باگ رفتاریه، نه شخصیتی.'],['داشتن ترس همیشه طبیعیه! ولی مهم اینه که من میتونم بهش غلبه کنم و دفعه بعد انجامش بدم',1]]}];
  const right=m=>m.a.find(a=>a[1]===1)[0];
@@ -786,14 +799,14 @@ const INTRO=[
  'چرا با این‌که می‌دونیم، باز هم گوشی رو برمی‌داریم؟ این مرحله درباره‌ی رفتارگراییه: این‌که مغزمون چطور برای اهمال‌کاری جایزه می‌گیره.',
  'چرا فقط شبِ امتحان انگیزه داریم؟ انگیزه یه حسِ جادویی نیست؛ یه فرمول با چهار عامله. این مرحله درباره‌ی فرمولِ انگیزه‌ست و پیچ‌هایی که خودت می‌تونی بچرخونی.',
  'آخرین مرحله. ما از کار فرار نمی‌کنیم، از یه احساس فرار می‌کنیم. اینجا با همون احساس روبه‌رو می‌شی.'];
-function intro(m){$('inH').textContent='Level '+(m+1);$('inP').textContent=INTRO[m];const ok=!!LV[m][0];$('inGo').disabled=!ok;$('inGo').textContent=ok?'بریم':'به‌زودی';$('inGo').onclick=()=>{if(m!==mode||!L)setMode(m);else show(null)};show('ovIntro')}
+function intro(m){if(m>player.completedLevel)return;$('inH').textContent='Level '+(m+1);$('inP').textContent=INTRO[m];const ok=!!LV[m][0];$('inGo').disabled=!ok;$('inGo').textContent=ok?'بریم':'به‌زودی';$('inGo').onclick=()=>{if(m!==mode||!L)setMode(m);else show(null)};show('ovIntro')}
 $('inMenu').onclick=()=>{renderMenu();show('ovMenu')};$('endMenu').onclick=()=>{renderMenu();show('ovMenu')};$('endAgain').onclick=()=>{setMode(0);intro(0)};
-let done=[];try{done=JSON.parse(localStorage.getItem('castleDone')||'[]')}catch(e){}
-function renderMenu(){$('lvls').innerHTML=LV.map((l,i)=>'<button class="lv'+(i===mode?' cur':'')+(done.includes(i)?' done':'')+'" data-l="'+i+'"'+(l[0]?'':' data-soon="1"')+'><span>Level '+(i+1)+'</span><small>'+(l[0]?(done.includes(i)?'«'+l[1]+'»':i===mode?'الان اینجایی':'باز'):'به‌زودی')+'</small></button>').join('');
+let done=Array.from({length:player.completedLevel},(_,i)=>i),saving=false,startRequest=Promise.resolve();
+function renderMenu(){$('lvls').innerHTML=LV.map((l,i)=>'<button class="lv'+(i===mode?' cur':'')+(done.includes(i)?' done':'')+'" data-l="'+i+'"'+(i>player.completedLevel||!l[0]?' disabled':'')+'><span>Level '+(i+1)+'</span><small>'+(i>player.completedLevel?'قفل · مرحله‌ی قبلی رو تموم کن':l[0]?(done.includes(i)?'«'+l[1]+'»':i===mode?'الان اینجایی':'باز'):'به‌زودی')+'</small></button>').join('');
  $('meta').innerHTML=LV.map((l,i)=>done.includes(i)?'<span>'+l[1]+'</span>':'<span class="q">؟</span>').join('')}
 $('lvls').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;intro(+b.dataset.l)};
 $('menuBtn').onclick=()=>{renderMenu();show('ovMenu')};
-function setMode(m){mode=m;if(L){scene.remove(L.g);if(L.dispose)L.dispose()}P.carry=null;L=LV[m][0]();scene.add(L.g);
+function setMode(m){if(saving||m>player.completedLevel||!LV[m]?.[0])return;mode=m;startRequest=api('progress',{action:'start',level:m+1,visitId});startRequest.catch(()=>{});if(L){scene.remove(L.g);if(L.dispose)L.dispose()}P.carry=null;L=LV[m][0]();scene.add(L.g);
  Object.assign(P,{x:0,z:2.8,ry:0,walkTo:null,pend:null,idle:0});focus=null;focusBlock=null;uAz=.55;uEl=.95;uZ=1;doorTarget=0;door=0;won=false;hintLv=0;hintsUsed=0;t0=clock;mood(false);
  $('objK').textContent='قلعه‌ی فردا';$('roomH').textContent='Level '+(m+1);if(L.intro)setTimeout(()=>toast(L.intro),400);$('objT').textContent='Level '+(m+1);$('objT').style.direction='ltr';$('objT').style.textAlign='right';$('objS').textContent=L.sub;
  show(null);try{history.replaceState(null,'','#level-'+(m+1))}catch(e){}}
@@ -838,7 +851,7 @@ function step(dt){clock+=dt;
  if(ml){mx/=ml;mz/=ml;const sp=(P.carry?1.9:2.5)*(L.speed?L.speed():1),ox=P.x,oz=P.z;P.x+=mx*sp*dt;P.z+=mz*sp*dt;P.ry=lerpA(P.ry,Math.atan2(mx,mz),Math.min(1,dt*12));collide();
   const lim=(L.gate?L.gate():door>.85)&&Math.abs(P.x)<.85;P.x=Math.max(-4.6,Math.min(4.6,P.x));P.z=Math.min(3.6,Math.max(lim?-5:-3.62,P.z));if(P.z<-3.62)P.x=Math.max(-.5,Math.min(.5,P.x));
   P.stuck=Math.hypot(P.x-ox,P.z-oz)<sp*dt*.3?(P.stuck||0)+dt:0}
- if(P.z<-4.3&&!won){won=true;const w=L.win,s=Math.round(clock-t0);if(!done.includes(mode)){done.push(mode);try{localStorage.setItem('castleDone',JSON.stringify(done))}catch(e){}}$('winH').textContent=w[0];$('winP').textContent=w[1];$('winW').innerHTML='کلمه‌ی رمزِ کلی: <b>«'+LV[mode][1]+'»</b> · '+fd(done.length)+' از ۱۰ کلمه';const nx=LV[mode+1];$('winNext').textContent=nx&&nx[0]?'Level '+(mode+2):'منو';$('winS').textContent='زمان: '+fd(Math.floor(s/60))+':'+fd(String(s%60).padStart(2,'0'))+' · راهنما: '+(hintsUsed?fd(hintsUsed)+' بار':'هیچی');if(L.end){$('endS').textContent='زمانِ این level: '+fd(Math.floor(s/60))+':'+fd(String(s%60).padStart(2,'0'))+' · '+fd(done.length)+' از ۱۰ level تموم شده';show('ovEnd')}else show('ovWin')}
+  if(P.z<-4.3&&!won){won=true;finishLevel()}
  door+=(doorTarget-door)*Math.min(1,dt*2.5);hinge.rotation.y=-1.75*door;doorLight.intensity=door*1.4;
  L.update(dt);
  P.t+=dt*(P.move?9:0);H.g.position.set(P.x,0,P.z);H.g.rotation.y=P.ry;
@@ -858,11 +871,13 @@ function step(dt){clock+=dt;
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();base=w/h<1?18.5:w/h<1.5?15:13}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 let last=performance.now();function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);R.render(scene,cam);requestAnimationFrame(frame)}
-const start=()=>{const h=+(location.hash.match(/^#level-(\d+)$/)||[])[1];const m0=h>=1&&h<=LV.length&&LV[h-1][0]?h-1:0;setMode(m0);intro(m0);requestAnimationFrame(frame)};
+async function finishLevel(){saving=true;show('ovSave');$('saveRetry').hidden=true;$('saveMsg').textContent='دارم پیشرفتت رو ذخیره می‌کنم…';try{try{await startRequest}catch{await api('progress',{action:'start',level:mode+1,visitId})}const data=await api('progress',{action:'complete',level:mode+1,visitId});updatePlayer(data.player);done=Array.from({length:player.completedLevel},(_,i)=>i);saving=false;const w=L.win,s=Math.round(clock-t0);$('winH').textContent=w[0];$('winP').textContent=w[1];$('winW').textContent='کلمه‌ی رمزِ کلی: «'+LV[mode][1]+'» · '+fd(done.length)+' از ۱۰ کلمه';const nx=LV[mode+1];$('winNext').textContent=nx&&nx[0]?'Level '+(mode+2):'منو';$('winS').textContent='زمان: '+fd(Math.floor(s/60))+':'+fd(String(s%60).padStart(2,'0'))+' · راهنما: '+fd(hintsUsed);$('endS').textContent=fd(done.length)+' از ۱۰ مرحله تموم شده';show(L.end?'ovEnd':'ovWin')}catch(error){$('saveMsg').textContent=error.message+' پیشرفت این مرحله هنوز ذخیره نشده.';$('saveRetry').hidden=false}}
+$('saveRetry').onclick=()=>{startRequest=api('progress',{action:'start',level:mode+1,visitId});startRequest.catch(()=>{});finishLevel()};
+const start=()=>{const h=+(location.hash.match(/^#level-(\d+)$/)||[])[1];const m0=h>=1&&h<=player.unlockedLevel&&LV[h-1][0]?h-1:Math.min(player.currentLevel-1,player.completedLevel);setMode(m0);intro(m0);requestAnimationFrame(frame)};
 window.claude?.hot?.snapshot?.(()=>({mode,done}));
 Promise.race([document.fonts?document.fonts.load('800 40px Vazirmatn'):Promise.resolve(),new Promise(r=>setTimeout(r,2500))]).then(start,start);
 }
-try{main()}catch(e){document.getElementById('ovLoad').innerHTML='<p>یه مشکلی پیش اومد: '+e.message+'</p>'}
+bootstrap();
 }
 </script>
 </body>

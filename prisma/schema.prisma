@@ -46,3 +46,35 @@ model WorkbookDownload {
   @@index([archetypeId, createdAt])
   @@index([createdAt])
 }
+
+model CastlePlayer {
+  id             String @id @default(uuid()) @db.Uuid
+  email          String @unique
+  completedLevel Int @default(0)
+  currentLevel   Int @default(1)
+  createdAt      DateTime @default(now())
+  lastPlayedAt   DateTime @default(now())
+  sessions       CastleSession[]
+  visits         CastleVisit[]
+}
+
+model CastleSession {
+  tokenHash String @id
+  playerId  String @db.Uuid
+  player    CastlePlayer @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  @@index([playerId])
+  @@index([expiresAt])
+}
+
+model CastleVisit {
+  id        String @id @default(uuid()) @db.Uuid
+  browserId String @db.Uuid
+  playerId  String? @db.Uuid
+  player    CastlePlayer? @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  startedAt DateTime?
+  @@index([browserId])
+  @@index([playerId])
+  @@index([createdAt])
+}

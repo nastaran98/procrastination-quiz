@@ -41,7 +41,7 @@ npm run db:migrate
 - Scores are **recomputed on the server**, rather than trusted from the browser. Follow-ups are checked against the actual top-two comparison. Conditional writes prevent older requests from overwriting newer follow-up results.
 - The current quiz's age, sex, email, answers, and computed final result are also saved in browser storage. Older saved quizzes remain readable; an unfinished quiz without an email asks for it before continuing. Existing exercise and conversation data are preserved locally while those features are paused.
 
-**Visitor counts estimate unique browsers, not verified people.** Clearing browser data, using another browser, or using another device creates a new visitor. There is no authentication or cross-device sync.
+**Visitor counts estimate unique browsers, not verified people.** Clearing browser data, using another browser, or using another device creates a new visitor. The quiz has no authentication or cross-device sync; the Castle game resumes levels by email as described below.
 
 ### View usage totals
 
@@ -83,7 +83,50 @@ Counts represent **download requests**, not unique people or confirmed completed
 
 For deployment, include migration `20261116000000_workbook_downloads`, configure the database and `ANALYTICS_SECRET`, and run `npm run db:migrate` against the target database before serving traffic. The recommended Vercel build command below already applies migrations. PDF files are explicitly included in the download function's file tracing for deployment.
 
-If both `DATABASE_URL` and `DIRECT_URL` are empty, recording endpoints return `{ "enabled": false }`. Browser progress remains functional. Failed database writes do not block the quiz; recording is retried on refresh and when the browser reconnects. A retake replaces the browser's current quiz, so this is best-effort analytics rather than a durable offline upload queue.
+If both `DATABASE_URL` and `DIRECT_URL` are empty, quiz recording endpoints return `{ "enabled": false }`. Browser quiz progress remains functional. Failed database writes do not block the quiz; recording is retried on refresh and when the browser reconnects. A retake replaces the browser's current quiz, so this is best-effort analytics rather than a durable offline upload queue. The Castle game requires the database.
+
+## Tomorrow Castle game
+
+The published game is **`/tomorrow-castle.html`** (source: `public/tomorrow-castle.html`). Serve it with this Next.js app so its database API is available.
+
+- Players enter an email before starting. Emails are trimmed and lowercased; entering the same email resumes progress on another browser/device. A private, HTTP-only session cookie remembers the player for 90 days. Email ownership is not verified: this is lightweight game identification, not a verified account login.
+- Level 1 starts unlocked. Completing a level and saving it successfully unlocks the next one. Menus, direct level hashes, and the API enforce sequential access. Earlier completed levels can be replayed. Puzzle solving runs in the browser; this is not an anti-cheat system.
+- `CastlePlayer` stores each email, current/resume level, highest completed level, and timestamps. Resume restores the level, not partially solved puzzles. The old anonymous `castleDone` browser value is not imported.
+- `CastleVisit` records each page load and its anonymous browser ID, including visits without an email. Starting a level links the visit to the player and records `startedAt`. Reloads count as additional page views/play visits. Unique browser counts are estimates, not unique people.
+- Saving failures keep the completion screen blocked with a retry button, so a failed save does not unlock the next level. The database is required for the game.
+
+### Run the game locally
+
+Set `DATABASE_URL` and `DIRECT_URL` in `.env.local` as described above, then run:
+
+```bash
+npm install
+npm run db:migrate
+npm run dev
+```
+
+Open **http://localhost:3000/tomorrow-castle.html**.
+
+### Publish the game
+
+Follow the Vercel + Neon setup below, including the new migration `20261205000000_castle_game`. Set Vercel's build command to:
+
+```bash
+npm run db:migrate && npm run build
+```
+
+Share **`https://YOUR-DOMAIN/tomorrow-castle.html`**. For a self-hosted Node deployment, run `npm run db:migrate`, `npm run build`, then `npm start`.
+
+### View game visitors and player emails/levels
+
+Set the private server-side `ANALYTICS_SECRET`, then use:
+
+```bash
+curl "http://localhost:3000/api/castle/stats?page=1" \
+  -H "Authorization: Bearer YOUR_ANALYTICS_SECRET"
+```
+
+Replace localhost with your deployed domain for live totals. The response includes `pageViews`, `uniqueBrowsers`, `playVisits`, `registeredPlayers`, and `playerProgress` (email, current level, completed level, timestamps, and linked visit count). Player results are paginated, 100 per page. You can also run `npm run db:studio` and inspect `CastlePlayer` and `CastleVisit` directly. Keep the analytics secret out of the HTML and browser code.
 
 ## Paused AI integration (future versions)
 
